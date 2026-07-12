@@ -1,0 +1,10 @@
+secrets.yaml
+secrets.*.yaml
+__pycache__/
+.esphome/
+*.pyc
+
+# materialy robocze, nie dla publicznego repo
+CLAUDE.md
+SESSION.md
+docs/

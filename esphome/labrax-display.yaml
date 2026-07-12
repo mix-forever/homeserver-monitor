@@ -1,0 +1,235 @@
+# ESPHome: ESP32 + ST7789 3.2" 240x320 — dashboard homelabu z MQTT
+# Piny SPI dostosuj do swojego modułu wyświetlacza.
+
+packages:
+  theme: !include theme.yaml   # paleta kolorow (kilka gotowych do podmiany)
+
+substitutions:
+  awake_secs: "60"        # ile sekund pelnej jasnosci po starcie/wybudzeniu
+  dim_brightness: "0.30"  # jasnosc po przygaszeniu (0.0-1.0)
+
+esphome:
+  name: labrax-display
+  friendly_name: LabRax Display
+  includes:
+    - display_draw.h
+  # Hosty wykrywane dynamicznie: kazdy publikujacy na sysmon/<host>/state pojawia
+  # sie sam (nazwa z topiku); klient MQTT ponawia subskrypcje po reconnect.
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          labrax::set_theme(0x${th_bg}, 0x${th_text}, 0x${th_muted}, 0x${th_accent},
+                            0x${th_frame}, 0x${th_ok}, 0x${th_warn}, 0x${th_crit},
+                            0x${th_bar_bg}, 0x${th_cpu}, 0x${th_ram}, 0x${th_disk},
+                            0x${th_temp}, 0x${th_wifi}, 0x${th_time});
+          id(mqtt_client).subscribe("sysmon/+/state",
+            [](const std::string &topic, const std::string &payload) {
+              labrax::store_payload(topic, payload);
+            });
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 4MB  # HW-747 to wariant S3FH4R2: 4MB flash (nie 16MB z oferty), 2MB quad PSRAM
+  framework:
+    type: arduino
+
+psram:
+  mode: quad
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # HW-747 SuperMini: wadliwy tor antenowy — przy pełnej mocy TX skan nie widzi
+  # żadnych sieci; 8.5dB to sprawdzony workaround dla tych płytek
+  output_power: 8.5dB
+
+logger:
+ota:
+  platform: esphome
+
+mqtt:
+  id: mqtt_client
+  broker: !secret mqtt_broker
+  username: !secret mqtt_username
+  password: !secret mqtt_password
+
+# Dane z sysmon2mqtt przychodza przez wildcard-subskrypcje w on_boot (wyzej);
+# parsowanie i rejestr hostow w display_draw.h (labrax::store_payload).
+sensor:
+  - platform: wifi_signal
+    id: wifi_rssi
+    update_interval: 30s
+    internal: true
+  - platform: uptime
+    id: esp_uptime
+    internal: true
+  - platform: internal_temperature
+    id: esp_temp
+    update_interval: 30s
+    internal: true
+
+globals:
+  - id: page
+    type: int
+    initial_value: "0"
+  - id: tick
+    type: int
+    initial_value: "0"
+  - id: awake_for
+    type: int
+    initial_value: "${awake_secs}"   # sekundy pelnej jasnosci; 0 = przygaszony
+  - id: manual_hold
+    type: int
+    initial_value: "0"               # sekundy pauzy auto-rotacji po recznej zmianie strony
+  - id: rotation_locked
+    type: bool
+    initial_value: "false"           # true = rotacja wylaczona podwojnym klikiem (do restartu)
+
+# Cykl: ekran glowny 24 s -> pozostale strony po 6 s -> powrot.
+# Liczba stron jest dynamiczna (zalezy od wykrytych hostow).
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          // przygaszanie po ${awake_secs} s pelnej jasnosci
+          if (id(awake_for) > 0 && --id(awake_for) == 0) {
+            auto call = id(backlight).turn_on();
+            call.set_brightness(${dim_brightness});
+            call.set_transition_length(1000);
+            call.perform();
+          }
+          // auto-rotacja stron (wylaczana podwojnym klikiem, wstrzymywana po recznej zmianie)
+          if (id(rotation_locked)) {
+            // nic — strona przypieta na stale
+          } else if (id(manual_hold) > 0) {
+            if (--id(manual_hold) == 0)  // wznow cykl od aktualnej strony
+              id(tick) = id(page) == 0 ? 0 : 24 + (id(page) - 1) * 6;
+          } else {
+            int cycle = 24 + (labrax::page_count() - 1) * 6;
+            id(tick) = (id(tick) + 1) % cycle;
+            id(page) = id(tick) < 24 ? 0 : 1 + (id(tick) - 24) / 6;
+          }
+      - component.update: labrax_lcd
+
+spi:
+  clk_pin: GPIO4
+  mosi_pin: GPIO5
+
+output:
+  - platform: ledc
+    pin: GPIO9
+    frequency: 2000 Hz   # >=1 kHz, zeby PWM podswietlenia nie migotal
+    id: backlight_output
+
+light:
+  - platform: monochromatic
+    id: backlight
+    output: backlight_output
+    restore_mode: ALWAYS_ON
+    default_transition_length: 300ms
+
+# Przycisk (GP10 -> GND, wewnetrzny pullup):
+# - klik na przygaszonym ekranie: tylko wybudzenie (zostaje biezaca strona)
+# - klik na wybudzonym: nastepna strona (+ pauza auto-rotacji 30 s, gdy rotacja aktywna)
+# - podwojny klik na wybudzonym: wlacz/wylacz auto-rotacje (przypiecie strony)
+binary_sensor:
+  - platform: gpio
+    id: btn_page
+    pin:
+      number: GPIO10
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on: 20ms   # debounce
+    on_multi_click:
+      # pojedynczy klik (z odczekaniem, czy nie nadejdzie drugi)
+      - timing:
+          - ON for at most 350ms
+          - OFF for at least 300ms
+        then:
+          - lambda: |-
+              const bool dimmed = id(awake_for) <= 0;
+              id(awake_for) = ${awake_secs};
+              auto call = id(backlight).turn_on();
+              call.set_brightness(1.0f);
+              call.set_transition_length(200);
+              call.perform();
+              if (!dimmed) {
+                id(page) = (id(page) + 1) % labrax::page_count();
+                if (!id(rotation_locked)) id(manual_hold) = 30;
+              }
+          - component.update: labrax_lcd
+      # podwojny klik
+      - timing:
+          - ON for at most 350ms
+          - OFF for at most 250ms
+          - ON for at most 350ms
+        then:
+          - lambda: |-
+              const bool dimmed = id(awake_for) <= 0;
+              id(awake_for) = ${awake_secs};
+              auto call = id(backlight).turn_on();
+              call.set_brightness(1.0f);
+              call.set_transition_length(200);
+              call.perform();
+              if (!dimmed) {
+                id(rotation_locked) = !id(rotation_locked);
+                id(manual_hold) = 0;
+                if (!id(rotation_locked))  // wznow cykl od aktualnej strony
+                  id(tick) = id(page) == 0 ? 0 : 24 + (id(page) - 1) * 6;
+              }
+          - component.update: labrax_lcd
+
+# Paleta kolorow: theme.yaml (packages). Progi i rysowanie: display_draw.h.
+# Chakra Petch: kwadratowy, techniczny kroj — pasuje do stylu HUD.
+font:
+  - file: "gfonts://Chakra+Petch@700"
+    id: font_big
+    size: 44
+  - file: "gfonts://Chakra+Petch@600"
+    id: font_title
+    size: 20
+  - file: "gfonts://Chakra+Petch@500"
+    id: font_mid
+    size: 24
+  - file: "gfonts://Chakra+Petch@400"
+    id: font_small
+    size: 15
+  - file: "gfonts://Chakra+Petch@400"
+    id: font_tiny
+    size: 12
+  - file: "gfonts://Material+Symbols+Outlined"
+    id: font_icons
+    size: 24
+    glyphs:
+      - "\U0000e9e4"  # speed (CPU/load)
+      - "\U0000e322"  # memory (RAM)
+      - "\U0000e1db"  # storage (dysk)
+      - "\U0000e1ff"  # thermostat
+      - "\U0000e63e"  # wifi
+      - "\U0000e8b5"  # schedule (uptime)
+      - "\U0000e871"  # dns (host)
+
+display:
+  - platform: ili9xxx
+    model: ST7789V
+    id: labrax_lcd
+    cs_pin: GPIO6
+    dc_pin: GPIO7
+    reset_pin: GPIO8
+    dimensions:
+      width: 240
+      height: 320
+    rotation: 90        # praca w poziomie: 320x240
+    invert_colors: false  # typowe dla modułów ST7789 — zweryfikuj na sprzęcie, przełącz jeśli kolory odwrócone
+    update_interval: never
+    lambda: |-
+      labrax::Ui ui{id(font_big), id(font_mid), id(font_small), id(font_title), id(font_icons), id(font_tiny)};
+      std::string ip = esphome::network::get_ip_addresses()[0].str();
+      labrax::draw_page(it, ui, id(page), id(rotation_locked), id(wifi_rssi).state,
+                        ip.c_str(), id(esp_temp).state, id(esp_uptime).state,
+                        id(mqtt_client).is_connected());

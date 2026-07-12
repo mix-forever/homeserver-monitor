@@ -1,0 +1,29 @@
+[Unit]
+Description=sysmon2mqtt - system metrics to MQTT
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/sysmon2mqtt/sysmon2mqtt.py
+Restart=on-failure
+RestartSec=10
+
+# --- konfiguracja (dostosuj) ---
+Environment=SYSMON_MQTT_HOST=192.168.1.10
+Environment=SYSMON_MQTT_PORT=1883
+Environment=SYSMON_MQTT_USER=
+Environment=SYSMON_MQTT_PASS=
+Environment=SYSMON_INTERVAL=15
+# na OMV dodaj punkt montowania macierzy, np.:
+# Environment=SYSMON_MOUNTS=/,/srv/dev-disk-by-uuid-xxxx
+
+# --- hardening ---
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

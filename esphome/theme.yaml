@@ -1,0 +1,254 @@
+# Motyw kolorow dashboardu labrax-display.
+# Dolaczany w labrax-display.yaml przez `packages:`.
+#
+# Zmiana motywu: zakomentuj 15 linii aktywnej palety, odkomentuj wybrana
+# (kazdy kolor w osobnym wierszu — wystarczy usunac `# `), przeflashuj.
+# Uwaga: dokladnie JEDNA paleta moze byc odkomentowana (duplikaty kluczy = blad).
+#
+# th_cpu/th_ram/th_disk/th_temp/th_wifi/th_time to kolory tozsamosciowe metryk:
+# ikony oraz wypelnienie paskow/sparkline w stanie OK. Przekroczenie progu
+# warn/crit nadal nadpisuje na th_warn/th_crit — alarm wyglada tak samo
+# niezaleznie od tego, jaka to metryka (patrz status_color() w display_draw.h).
+# W paletach celowo monochromatycznych (Green Phosphor, Amber CRT) rozniamy
+# metryki tylko odcieniem tej samej barwy, nie teczowo — inaczej zepsulyby
+# swoj efekt "autentycznego CRT".
+substitutions:
+  # --- GREEN PHOSPHOR (zielony fosfor, VT220/Pip-Boy) ---
+  #th_bg:     "000000"  # tlo
+  #th_text:   "33FF66"  # tekst glowny
+  #th_muted:  "1FA044"  # tekst wyciszony (podpisy)
+  #th_accent: "A8FFC2"  # akcent (naroza ramek, sparkline, kropki stron)
+  #th_frame:  "0E5A28"  # ramki paneli
+  #th_ok:     "33FF66"  # stan OK
+  #th_warn:   "FFC400"  # ostrzezenie
+  #th_crit:   "FF3D3D"  # stan krytyczny
+  #th_bar_bg: "0A2012"  # tlo paskow
+  #th_cpu:    "5CFF8A"  # tozsamosc: CPU/LOAD (odcien monochromu)
+  #th_ram:    "2ECC71"  # tozsamosc: RAM
+  #th_disk:   "17A048"  # tozsamosc: DYSK
+  #th_temp:   "8AFFB0"  # tozsamosc: TEMP
+  #th_wifi:   "45E080"  # tozsamosc: WIFI
+  #th_time:   "1FA044"  # tozsamosc: UPTIME
+
+  # --- SYNTHWAVE (outrun, neon na glebokim granacie) ---
+  #th_bg:     "0A0620"
+  #th_text:   "F0EAFF"
+  #th_muted:  "8A7FB0"
+  #th_accent: "FF3FA4"
+  #th_frame:  "4A2E7A"
+  #th_ok:     "00E5A0"
+  #th_warn:   "FFC400"
+  #th_crit:   "FF3D5E"
+  #th_bar_bg: "1A1030"
+  #th_cpu:    "FF8A3D"
+  #th_ram:    "8C6FFF"
+  #th_disk:   "2EE6D6"
+  #th_temp:   "D946EF"
+  #th_wifi:   "5CC8FF"
+  #th_time:   "B9A6FF"
+
+  # --- HUD (cyjanowy, poprawiona czytelnosc) — AKTYWNA ---
+  #th_bg:     "000000"
+  #th_text:   "EBF5F7"
+  #th_muted:  "9FB8C0"
+  #th_accent: "00E5FF"
+  #th_frame:  "00596E"
+  #th_ok:     "00E676"
+  #th_warn:   "FFC400"
+  #th_crit:   "FF3D3D"
+  #th_bar_bg: "182024"
+  #th_cpu:    "FFA64D"
+  #th_ram:    "9D7DFF"
+  #th_disk:   "5CE6B8"
+  #th_temp:   "FF6EC7"
+  #th_wifi:   "4DC8FF"
+  #th_time:   "8FD9E6"
+
+  # --- AMBER CRT (bursztynowy monochrom lat 80.) ---
+  #th_bg:     "000000"
+  #th_text:   "FFB000"
+  #th_muted:  "B37A00"
+  #th_accent: "FFD780"
+  #th_frame:  "6E4A00"
+  #th_ok:     "FFB000"
+  #th_warn:   "FF7A00"
+  #th_crit:   "FF2A00"
+  #th_bar_bg: "241800"
+  #th_cpu:    "FFC168"  # tozsamosc metryk: odcien monochromu, nie tecza
+  #th_ram:    "FFA000"
+  #th_disk:   "D98600"
+  #th_temp:   "FFD9A0"
+  #th_wifi:   "FF9433"
+  #th_time:   "B37A00"
+
+  # --- DRACULA (fiolet/roz/zielen, klasyka motywow edytorow) ---
+  #th_bg:     "16101E"
+  #th_text:   "F8F8F2"
+  #th_muted:  "9A86C8"
+  #th_accent: "BD93F9"
+  #th_frame:  "44355E"
+  #th_ok:     "50FA7B"
+  #th_warn:   "F1FA8C"
+  #th_crit:   "FF5555"
+  #th_bar_bg: "241A33"
+  #th_cpu:    "FFB86C"
+  #th_ram:    "FF79C6"
+  #th_disk:   "8BE9FD"
+  #th_temp:   "E6A8FF"
+  #th_wifi:   "62D6E8"
+  #th_time:   "9AA5CE"
+
+  # --- NORD (arktyczne, stonowane blekity) ---
+  #th_bg:     "10141C"
+  #th_text:   "ECEFF4"
+  #th_muted:  "94A3BD"
+  #th_accent: "88C0D0"
+  #th_frame:  "3B4A63"
+  #th_ok:     "A3BE8C"
+  #th_warn:   "EBCB8B"
+  #th_crit:   "BF616A"
+  #th_bar_bg: "1E2635"
+  #th_cpu:    "D08770"
+  #th_ram:    "B48EAD"
+  #th_disk:   "8FBCBB"
+  #th_temp:   "D8A08F"
+  #th_wifi:   "81A1C1"
+  #th_time:   "B8C4D9"
+
+  # --- SOLARIZED DARK (cieplo-morski klasyk) ---
+  #th_bg:     "001B22"
+  #th_text:   "EEE8D5"
+  #th_muted:  "6B8A91"
+  #th_accent: "2AA198"
+  #th_frame:  "0A4552"
+  #th_ok:     "859900"
+  #th_warn:   "B58900"
+  #th_crit:   "DC322F"
+  #th_bar_bg: "05303B"
+  #th_cpu:    "CB4B16"
+  #th_ram:    "6C71C4"
+  #th_disk:   "268BD2"
+  #th_temp:   "D33682"
+  #th_wifi:   "4FA8E0"
+  #th_time:   "839496"
+
+  # --- ICE (zimna biel i lod — maksymalna czytelnosc) ---
+  #th_bg:     "000000"
+  #th_text:   "FFFFFF"
+  #th_muted:  "9FC4D9"
+  #th_accent: "66D9FF"
+  #th_frame:  "2A5A73"
+  #th_ok:     "7CFFCB"
+  #th_warn:   "FFD24D"
+  #th_crit:   "FF4D4D"
+  #th_bar_bg: "14222B"
+  #th_cpu:    "FFB37A"
+  #th_ram:    "B9A6FF"
+  #th_disk:   "7CE0C4"
+  #th_temp:   "FF9E9E"
+  #th_wifi:   "4DC4FF"
+  #th_time:   "C8E8F5"
+
+  # --- TOKYO NIGHT (popularny motyw edytora, granat + neonowe akcenty) ---
+  #th_bg:     "1A1B26"
+  #th_text:   "C0CAF5"
+  #th_muted:  "565F89"
+  #th_accent: "7AA2F7"
+  #th_frame:  "292E42"
+  #th_ok:     "9ECE6A"
+  #th_warn:   "E0AF68"
+  #th_crit:   "F7768E"
+  #th_bar_bg: "1F2335"
+  #th_cpu:    "FF9E64"
+  #th_ram:    "BB9AF7"
+  #th_disk:   "7DCFFF"
+  #th_temp:   "FF6B9E"
+  #th_wifi:   "2AC3DE"
+  #th_time:   "A9B1D6"
+
+  # --- CATPPUCCIN MOCHA (popularny pastelowy motyw, cieplo-fioletowy) ---
+  #th_bg:     "1E1E2E"
+  #th_text:   "CDD6F4"
+  #th_muted:  "A6ADC8"
+  #th_accent: "CBA6F7"
+  #th_frame:  "313244"
+  #th_ok:     "A6E3A1"
+  #th_warn:   "F9E2AF"
+  #th_crit:   "F38BA8"
+  #th_bar_bg: "181825"
+  #th_cpu:    "FAB387"
+  #th_ram:    "B4BEFE"
+  #th_disk:   "94E2D5"
+  #th_temp:   "F5C2E7"
+  #th_wifi:   "89B4FA"
+  #th_time:   "74C7EC"
+
+  # --- ONE DARK (klasyk edytorow kodu, zbalansowany niebiesko-szary) ---
+  #th_bg:     "282C34"
+  #th_text:   "ABB2BF"
+  #th_muted:  "5C6370"
+  #th_accent: "61AFEF"
+  #th_frame:  "3E4451"
+  #th_ok:     "98C379"
+  #th_warn:   "E5C07B"
+  #th_crit:   "E06C75"
+  #th_bar_bg: "21252B"
+  #th_cpu:    "D19A66"
+  #th_ram:    "C678DD"
+  #th_disk:   "56B6C2"
+  #th_temp:   "BE5046"
+  #th_wifi:   "61AFEF"
+  #th_time:   "828997"
+
+  # --- OBSIDIAN (monochrom srebrno-bialy na czerni — pasuje do czarnej
+  # obudowy; stan OK tez zostaje bialy/szary, kolor pojawia sie tylko przy
+  # ostrzezeniu/alarmie, wiec ekran "zapala sie" tylko gdy cos jest nie tak) ---
+  #th_bg:     "000000"
+  #th_text:   "F5F5F7"
+  #th_muted:  "6E6E73"
+  #th_accent: "FFFFFF"
+  #th_frame:  "2C2C2E"
+  #th_ok:     "E8E8ED"
+  #th_warn:   "FFD60A"
+  #th_crit:   "FF453A"
+  #th_bar_bg: "1C1C1E"
+  #th_cpu:    "FFFFFF"
+  #th_ram:    "D1D1D6"
+  #th_disk:   "A1A1A6"
+  #th_temp:   "E8E8ED"
+  #th_wifi:   "C7C7CC"
+  #th_time:   "8E8E93"
+
+  # --- GRUVBOX DARK (cieply retro-terminal, ziemiste barwy) ---
+  #th_bg:     "282828"
+  #th_text:   "EBDBB2"
+  #th_muted:  "928374"
+  #th_accent: "FE8019"
+  #th_frame:  "3C3836"
+  #th_ok:     "B8BB26"
+  #th_warn:   "FABD2F"
+  #th_crit:   "FB4934"
+  #th_bar_bg: "1D2021"
+  #th_cpu:    "D65D0E"
+  #th_ram:    "D3869B"
+  #th_disk:   "8EC07C"
+  #th_temp:   "EA6962"
+  #th_wifi:   "83A598"
+  #th_time:   "A89984"
+
+  # --- CYBERPUNK (agresywny neon: zolty akcent, magenta/cyjan/zielen) ---
+  th_bg:     "0D0D0D"
+  th_text:   "F0F0F0"
+  th_muted:  "6B6B6B"
+  th_accent: "F5FF00"
+  th_frame:  "2A2A2A"
+  th_ok:     "00FFC8"
+  th_warn:   "FFB800"
+  th_crit:   "FF003C"
+  th_bar_bg: "1A1A1A"
+  th_cpu:    "FF6EC7"
+  th_ram:    "00E5FF"
+  th_disk:   "39FF14"
+  th_temp:   "FF9500"
+  th_wifi:   "00B8FF"
+  th_time:   "B24BF3"
